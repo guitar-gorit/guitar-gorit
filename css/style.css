@@ -310,3 +310,22 @@ a { color: inherit; text-decoration: none; } img { max-width: 100%; display: blo
     gap: 10px !important;
   }
 }
+@media (max-width: 768px) {
+  .header-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .brand-name {
+    font-size: 1.15rem !important;
+  }
+  .footer-panels {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .footer-panel a {
+    word-break: break-word !important;
+  }
+}
