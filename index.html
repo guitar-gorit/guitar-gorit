@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#ГитараГорит — занятия на гитаре онлайн и очно</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- System fonts replacing Google Fonts -->
+</head>
+<body>
+    <!-- ===== ШАПКА ===== -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="logo-block">
+                <img src="img/logo.png" alt="Логотип" class="header-logo">
+                <span class="brand-name">#ГитараГорит</span>
+            </div>
+            <button class="nav-toggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <li><a href="#">Главная</a></li>
+                    <li><a href="#about">Про занятия</a></li>
+                    <li><a href="#services">Услуги</a></li>
+                </ul>
+                <div class="nav-extra"><a href="login.html" class="nav-lock" title="Вход в кабинет">🔒</a></div>
+            </nav>
+        </div>
+    </header>
+    <!-- ===== ГЕРОЙ ===== -->
+    <section class="hero" id="hero">
+        <div class="container hero-inner">
+            <img id="heroPhoto" src="uploads/teacher-default.jpg" alt="Преподаватель с гитарой" class="hero-photo hero-photo--rect">
+            <div class="hero-content"><h1 id="heroTitle" class="hero-title">Занятия на классической и акустической гитаре</h1></div>
+        </div>
+    </section>
+    <!-- ===== ТРИ КАРТОЧКИ ===== -->
+    <section class="features" id="about">
+        <div class="container">
+            <div class="features-grid">
+                <article class="feature-card"><span class="feature-number">⏱</span><p id="card1">45 мин.</p></article>
+                <article class="feature-card"><span class="feature-number">👤</span><p id="card2">От 8 до 25 лет</p></article>
+                <article class="feature-card"><span class="feature-number">💻</span><p id="card3">Онлайн через Яндекс Телемост или Zoom</p></article>
+            </div>
+        </div>
+    </section>
+    <!-- ===== КНОПКА ЗАПИСИ ===== -->
+    <section class="cta-section">
+        <div class="container"><button class="btn btn-accent btn-large" onclick="openQuiz()">Записаться на пробное бесплатное онлайн-занятие</button></div>
+    </section>
+    <!-- ===== ГАЛЕРЕЯ ===== -->
+    <section class="gallery-section">
+        <div class="container">
+            <h2 class="section-title">Обстановка с уроков</h2>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+    </section>
+    <!-- ===== УСЛУГИ ===== -->
+    <section class="services-section" id="services">
+        <div class="container">
+            <h2 class="section-title">Услуги и цены</h2>
+            <div class="services-grid" id="servicesGrid"></div>
+        </div>
+    </section>
+    <!-- ===== ПОДВАЛ: две плашки ===== -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-panels">
+                <div class="footer-panel panel-contact">
+                    <h3>Связаться лично</h3>
+                    <p class="footer-phone"><a id="footerPhone" href="tel:+79990000000">+7 999 000-00-00</a></p>
+                    <a id="footerMaxLink" href="#" target="_blank" class="btn btn-outline btn-small">Написать в Max</a>
+                </div>
+                <div class="footer-panel panel-channels">
+                    <h3>Мои каналы</h3>
+                    <div class="footer-social">
+                        <a id="footerTelegram" href="#" target="_blank" class="soc-icon">Telegram-канал</a>
+                        <a id="footerVK" href="#" target="_blank" class="soc-icon">ВКонтакте</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-copy">
+                &copy; #ГитараГорит. Уроки классической и акустической гитары.
+            </div>
+        </div>
+    </footer>
+    <!-- ===== МОДАЛКА КВИЗА ===== -->
+    <div class="modal-overlay" id="quizModal">
+        <div class="modal-box" id="quizBox">
+            <button class="modal-close" onclick="closeQuiz()">&times;</button>
+            <div class="quiz-content" id="quizContent"></div>
+        </div>
+    </div>
+    <script src="js/supabase.min.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://cqpzuuqzxnxpahaejysp.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNxcHp1dXF6eG54cGFoYWVqeXNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2OTg1NDcsImV4cCI6MjExMTI3NDU0N30.SDcd1-f6KAW8jb8JpF4K_DLqUNSkgAsn8gxInC8UmfY';
+        window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    </script>
+    <script src="js/main.js"></script>
+    <script src="js/quiz.js?v=3"></script>
+    <script id="indexData">
+    async function loadIndexData() {
+        try {
+            const { data: settings, error: settingsErr } = await window.supabase
+                .from('site_settings').select('*').eq('id', 1).single();
+            if (!settingsErr && settings) applySettings(settings);
+            const { data: gallery } = await window.supabase
+                .from('gallery_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(6);
+            renderGallery(gallery || []);
+        } catch (e) { console.error('Ошибка загрузки главной:', e); }
+    }
+    function applySettings(s) {
+        const heroPhoto = document.getElementById('heroPhoto');
+        const heroTitle = document.getElementById('heroTitle');
+        if (s.main_photo_url) heroPhoto.src = s.main_photo_url;
+        heroPhoto.className = 'hero-photo ' + (s.main_photo_format === 'square' ? 'hero-photo--square' : 'hero-photo--rect');
+        if (s.title) heroTitle.textContent = s.title;
+        if (s.card1_text) document.getElementById('card1').textContent = s.card1_text;
+        if (s.card2_text) document.getElementById('card2').textContent = s.card2_text;
+        if (s.card3_text) document.getElementById('card3').textContent = s.card3_text;
+        if (s.phone) {
+            const el = document.getElementById('footerPhone');
+            el.textContent = s.phone; el.href = 'tel:' + s.phone;
+        }
+        const maxEl = document.getElementById('footerMaxLink');
+        if (s.max_link) { maxEl.href = s.max_link; maxEl.style.display = 'inline-block'; } else { maxEl.style.display = 'none'; }
+        const tgEl = document.getElementById('footerTelegram');
+        if (s.telegram_link) { tgEl.href = s.telegram_link; tgEl.style.display = 'inline-block'; } else { tgEl.style.display = 'none'; }
+        const vkEl = document.getElementById('footerVK');
+        if (s.vk_link) { vkEl.href = s.vk_link; vkEl.style.display = 'inline-block'; } else { vkEl.style.display = 'none'; }
+        renderServices(s.services || []);
+    }
+    function renderGallery(photos) {
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = '';
+        const placeholders = [
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+1',
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+2',
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+3',
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+4',
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+5',
+            'https://via.placeholder.com/300x200/E5D8C8/3D281E?text=Фото+6'
+        ];
+        for (let i = 0; i < 6; i++) {
+            const photo = photos[i] || null;
+            const img = document.createElement('img');
+            img.alt = 'Занятие';
+            img.className = 'gallery-photo ' + ((photo && photo.format === 'square') ? 'gallery-photo--square' : 'gallery-photo--rect');
+            img.src = (photo && photo.photo_url) ? photo.photo_url : placeholders[i];
+            grid.appendChild(img);
+        }
+    }
+    function renderServices(services) {
+        const grid = document.getElementById('servicesGrid');
+        grid.innerHTML = '';
+        const defaults = [
+            { title: 'Индивидуальный урок 45 мин.', price: '1500 ₽' },
+            { title: 'Пробный урок (онлайн)', price: 'Бесплатно' },
+            { title: 'Абонемент 4 урока', price: '5200 ₽' }
+        ];
+        for (let i = 0; i < 3; i++) {
+            const svc = services[i] || defaults[i];
+            const card = document.createElement('article');
+            card.className = 'service-card';
+            card.innerHTML = '<h3>' + (svc.title || 'Услуга ' + (i + 1)) + '</h3><p class="service-price">' + (svc.price || 'Цена по запросу') + '</p>';
+            grid.appendChild(card);
+        }
+    }
+    loadIndexData();
+    </script>
+</body>
+</html>

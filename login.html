@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в кабинет — #ГитараГорит</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- System fonts replacing Google Fonts -->
+</head>
+<body>
+    <div class="login-wrap">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="img/logo.png" alt="Логотип" class="login-logo">
+                <h1>#ГитараГорит</h1>
+                <p>Вход в кабинет преподавателя</p>
+            </div>
+            <div id="loginError" class="alert error" style="display:none;"></div>
+            <form id="loginForm">
+                <label class="field-label">Пароль от кабинета</label>
+                <div style="position:relative; display:flex; align-items:center; margin-bottom:16px;">
+                    <input type="password" id="loginPasswordInput" name="password" placeholder="Введите пароль" required style="width:100%; padding:12px 44px 12px 14px; border-radius:10px; border:1px solid #d5c5b3; font-size:1rem; background:#fff;">
+                    <button type="button" id="toggleLoginPwd" title="Показать/скрыть пароль" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px; color:#3D281E;">🙈</button>
+                </div>
+                <button type="submit" class="btn btn-accent btn-block">Войти</button>
+            </form>
+            <p class="login-back"><a href="index.html">На главную</a></p>
+        </div>
+    </div>
+
+    <script src="js/supabase.min.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://cqpzuuqzxnxpahaejysp.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNxcHp1dXF6eG54cGFoYWVqeXNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2OTg1NDcsImV4cCI6MjExMTI3NDU0N30.SDcd1-f6KAW8jb8JpF4K_DLqUNSkgAsn8gxInC8UmfY';
+        window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    </script>
+    <script>
+        // Глазик логина
+        const toggleLoginPwd = document.getElementById('toggleLoginPwd');
+        const loginPwd = document.getElementById('loginPasswordInput');
+        if (toggleLoginPwd && loginPwd) {
+            toggleLoginPwd.addEventListener('click', () => {
+                const isPwd = loginPwd.type === 'password';
+                loginPwd.type = isPwd ? 'text' : 'password';
+                toggleLoginPwd.textContent = isPwd ? '👁️' : '🙈';
+            });
+        }
+
+        const form = document.getElementById('loginForm');
+        const errorEl = document.getElementById('loginError');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = loginPwd.value;
+            try {
+                const { data, error } = await window.supabase
+                    .from('site_settings').select('password').eq('id', 1).single();
+                if (error || !data) throw new Error('Нет доступа к настройкам');
+                if (password === data.password) {
+                    sessionStorage.setItem('gs_admin', '1');
+                    window.location.href = 'admin.html';
+                } else {
+                    showError('Неверный пароль. Попробуйте снова.');
+                }
+            } catch (err) {
+                showError('Ошибка проверки пароля. Попробуйте позже.');
+            }
+        });
+
+        function showError(msg) {
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет преподавателя — #ГитараГорит</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- System fonts replacing Google Fonts -->
+</head>
+<body>
+    <!-- ===== ШАПКА АДМИНА ===== -->
+    <header class="admin-header">
+        <div class="container admin-header-inner">
+            <div class="admin-brand">
+                <img src="img/logo.png" alt="Лого" class="admin-logo">
+                <span>#ГитараГорит — Кабинет</span>
+            </div>
+            <nav class="admin-nav">
+                <a href="login.html" class="btn btn-outline">Выход</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <h3 class="admin-sidebar-title">Меню</h3>
+            <ul class="admin-tabs-list">
+                <li><button class="tab-btn active" data-tab="schedule">📅 Расписание и окошки <span class="badge" id="newAppsBadge">0</span></button></li>
+                <li><button class="tab-btn" data-tab="students">👥 Картотека учеников</button></li>
+                <li><button class="tab-btn" data-tab="settings">⚙️ Настройки сайта</button></li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <!-- ===== ВКЛАДКА: РАСПИСАНИЕ ===== -->
+            <section class="tab-panel active" id="tab-schedule">
+                <section class="new-apps-block">
+                    <h3>📥 Новые заявки с сайта <span class="badge" id="newAppsCount">0</span> <button class="btn btn-small btn-outline btn-dark-on-light" onclick="clearAllApps()">Очистить список</button></h3>
+                    <table id="appsTable">
+                        <thead>
+                            <tr>
+                                <th>Имя</th><th>Телефон</th><th>Мессенджер</th><th>День / Время</th><th>Статус</th><th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsBody"></tbody>
+                    </table>
+                    <div id="appsEmpty" class="empty-state" style="display:none;">Новых заявок пока нет.</div>
+                </section>
+
+                <h2 class="admin-section-title">Расписание и окошки</h2>
+                <p class="admin-hint">Пн–Сб, по 7 слотов на день. Вс — выходной. Статус: Свободно / Пробное (заявка) / Постоянный ученик / Перенос.</p>
+                <div class="schedule-table-wrap">
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>День</th><th>Время</th><th>Статус</th><th>Ученик</th><th>Скрыть с витрины</th><th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody"></tbody>
+                    </table>
+                </div>
+                <div class="schedule-add">
+                    <h3>Добавить новый слот</h3>
+                    <div class="add-slot-row">
+                        <select id="newSlotDay"><option>Пн</option><option>Вт</option><option>Ср</option><option>Чт</option><option>Пт</option><option>Сб</option></select>
+                        <input type="text" id="newSlotTime" placeholder="17:15">
+                        <select id="newSlotStatus">
+                            <option value="free">Свободно для пробного</option>
+                            <option value="trial_request">Пробное (заявка)</option>
+                            <option value="permanent_student">Постоянный ученик</option>
+                            <option value="transfer">Перенос</option>
+                        </select>
+                        <button class="btn btn-accent" onclick="addNewSlot()">Добавить слот</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ВКЛАДКА: УЧЕНИКИ ===== -->
+            <section class="tab-panel" id="tab-students">
+                <h2 class="admin-section-title">Картотека учеников</h2>
+                <div class="students-toolbar"><button class="btn btn-accent" onclick="openStudentModal()">+ Добавить ученика</button></div>
+                <div class="students-table-wrap">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>Имя</th><th>Возраст</th><th>Кто платит</th><th>Цена</th><th>Контакт Max/Telegram</th><th>Заметки</th><th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== ВКЛАДКА: НАСТРОЙКИ ===== -->
+            <section class="tab-panel" id="tab-settings">
+                <h2 class="admin-section-title">Настройки сайта (CMS)</h2>
+                <form id="settingsForm" class="settings-form">
+                    <div class="settings-grid">
+                        <div class="settings-field"><label>Номер телефона</label><input type="text" name="phone"></div>
+                        <div class="settings-field"><label>Ссылка Max</label><input type="text" name="max_link"></div>
+                        <div class="settings-field full"><label>Webhook URL для уведомлений о заявках</label><input type="text" name="webhook_url" placeholder="https://ваш-сервер.ru/webhook"><p class="field-hint">На будущее — приём уведомлений о новых заявках.</p></div>
+                        <div class="settings-field"><label>Ссылка VK</label><input type="text" name="vk_link"></div>
+                        <div class="settings-field"><label>Ссылка Telegram</label><input type="text" name="telegram_link"></div>
+                        <div class="settings-field full">
+                            <label>Главное фото преподавателя (URL)</label>
+                            <input type="text" name="main_photo_url">
+                            <div class="photo-upload"><label class="upload-btn">Загрузить фото <input type="file" id="mainPhotoFile" accept="image/*"></label><div id="mainPhotoPreview"></div></div>
+                            <label style="margin-top:8px; display:flex; align-items:center; gap:8px; font-weight:600;">Формат рамки на главной:<select name="main_photo_format" style="margin-left:auto;"><option value="rect">Прямоугольник (16:9 / 4:3)</option><option value="square">Квадрат (1:1)</option></select></label>
+                        </div>
+                        <div class="settings-field full"><label>Заголовок главной</label><input type="text" name="title"></div>
+                        <div class="settings-field full"><label>Карточка 1 (текст)</label><input type="text" name="card1_text"></div>
+                        <div class="settings-field full"><label>Карточка 2 (текст)</label><input type="text" name="card2_text"></div>
+                        <div class="settings-field full"><label>Карточка 3 (текст)</label><input type="text" name="card3_text"></div>
+                        <div class="settings-field full">
+                            <label>Пароль от кабинета</label>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input type="password" id="adminPasswordInput" name="password" placeholder="Новый пароль" autocomplete="new-password" style="width:100%; padding-right:44px;">
+                                <button type="button" id="toggleAdminPwd" title="Показать/скрыть пароль" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px; color:#3D281E;">🙈</button>
+                            </div>
+                            <p class="field-hint">Пароль проверяется на странице входа.</p>
+                        </div>
+                        <div class="settings-field full">
+                            <label>Услуги и цены</label>
+                            <div class="services-list" id="servicesList"></div>
+                            <button type="button" class="btn btn-outline btn-small btn-dark-on-light" onclick="addServiceRow()">+ Добавить услугу</button>
+                            <p class="field-hint">Список услуг с ценами — отображается на главной в карточках услуг.</p>
+                            <input type="hidden" name="services" id="servicesJson">
+                        </div>
+                        <div class="settings-field full gallery-uploads">
+                            <label>Фотогалерея «Обстановка с уроков» (6 ячеек)</label>
+                            <div class="gallery-admin" id="galleryAdmin"></div>
+                            <div style="margin-top:10px;">
+                                <label class="upload-btn upload-btn-small">Добавить в свободную ячейку <input type="file" id="galleryAddFile" accept="image/*"></label>
+                                <select id="galleryAddFormat"><option value="rect">Прямоугольник (16:9 / 4:3)</option><option value="square">Квадрат (1:1)</option></select>
+                            </div>
+                            <div id="galleryMessage" style="margin-top:8px; font-size:0.85rem; color:var(--text-muted);"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent btn-large">Сохранить все настройки</button>
+                </form>
+                <div id="settingsMessage" class="settings-message"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- МОДАЛКА УЧЕНИКА -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeStudentModal()">&times;</button>
+            <h3 id="studentModalTitle">Новый ученик</h3>
+            <form id="studentForm">
+                <input type="hidden" id="studentId">
+                <div class="form-row">
+                    <label>Имя <input type="text" id="stuName" required></label>
+                    <label>Возраст <input type="number" id="stuAge"></label>
+                </div>
+                <div class="form-row">
+                    <label>Кто платит <select id="stuParent"><option value="0">Сам платит</option><option value="1">Родитель платит</option></select></label>
+                    <label>Цена (₽) <input type="number" id="stuPrice" value="600"></label>
+                </div>
+                <div class="form-row full"><label>Контакт Max / Telegram <input type="text" id="stuContact" placeholder="@username или ссылка"></label></div>
+                <div class="form-row full"><label>Заметки <textarea id="stuNotes" rows="3"></textarea></label></div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeStudentModal()">Отмена</button>
+                    <button type="submit" class="btn btn-accent">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/supabase.min.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://cqpzuuqzxnxpahaejysp.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNxcHp1dXF6eG54cGFoYWVqeXNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2OTg1NDcsImV4cCI6MjExMTI3NDU0N30.SDcd1-f6KAW8jb8JpF4K_DLqUNSkgAsn8gxInC8UmfY';
+        window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    </script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
