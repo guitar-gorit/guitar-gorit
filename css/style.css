@@ -257,3 +257,56 @@ a { color: inherit; text-decoration: none; } img { max-width: 100%; display: blo
 .soc-icon { color: var(--white); opacity: 0.9; font-size: 1.15rem; transition: opacity 0.2s, color 0.2s; }
 .soc-icon:hover { opacity: 1; color: #f4dbb2; }
 .footer-copy { font-size: 0.9rem; opacity: 0.8; margin-top: 10px; color: var(--white); }
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+
+  /* 3 карточки условий на главной — строго в 1 колонку */
+  .info-cards, .cards-grid, .hero-cards, .features-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .info-card, .feature-card, .hero-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 14px 18px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Шапка и меню личного кабинета на всю ширину */
+  .admin-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  .admin-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    border-right: none !important;
+    border-bottom: 1px solid #E5D8C8 !important;
+  }
+
+  .admin-brand span {
+    font-size: 1.05rem !important;
+  }
+
+  /* Галерея 6 ячеек — в 2 колонки */
+  .gallery-grid, .gallery-admin {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}
