@@ -329,3 +329,12 @@ a { color: inherit; text-decoration: none; } img { max-width: 100%; display: blo
     word-break: break-word !important;
   }
 }
+  .admin-main table, .table-wrap table {
+    min-width: 680px !important;
+  }
+  .admin-main table select {
+    min-width: 165px !important;
+  }
+  .admin-main table input[type="text"] {
+    min-width: 82px !important;
+  }
